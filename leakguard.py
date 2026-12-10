@@ -101,7 +101,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="Emit findings as JSON")
     args = parser.parse_args(argv)
 
-    allow = re.compile(args.allow) if args.allow else None
+    if args.allow:
+        try:
+            allow = re.compile(args.allow)
+        except re.error as exc:
+            print(f"leakguard: error: bad --allow regex: {exc}", file=sys.stderr)
+            return 2
+    else:
+        allow = None
     findings: list[Finding] = []
     for root in args.root:
         if not os.path.exists(root):

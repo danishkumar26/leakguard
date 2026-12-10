@@ -98,3 +98,8 @@ def test_exit_code_clean_is_zero(tmp_path):
 def test_exit_code_findings_is_one(tmp_path):
     _write(tmp_path, "config", 'token = "ghp_abcdefghijklmnopqrstuvwxyz0123456789"\n')
     assert leakguard.main([str(tmp_path)]) == 1
+
+
+def test_bad_allow_regex_exits_with_code_2(tmp_path):
+    _write(tmp_path, "readme", "nothing secret here\n")
+    assert leakguard.main([str(tmp_path), "--allow", "["]) == 2
