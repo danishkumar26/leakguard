@@ -40,6 +40,9 @@ class Finding:
 
 def iter_files(root: str):
     """Yield text files under root, skipping .git and hidden directories and binary files."""
+    if os.path.isfile(root):
+        yield root
+        return
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d != GIT_DIR and not d.startswith(".")]
         for name in filenames:

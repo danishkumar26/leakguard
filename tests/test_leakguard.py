@@ -79,6 +79,13 @@ def test_skips_binary_file(tmp_path):
     assert leakguard.scan(str(tmp_path), None) == []
 
 
+def test_finds_secret_in_single_file(tmp_path):
+    path = _write(tmp_path, "config.py", 'api_key = "super-secret-value-12345"\n')
+    findings = leakguard.scan(str(path), None)
+    assert len(findings) == 1
+    assert findings[0].secret_type == "Generic secret assignment"
+
+
 def test_json_output_shape(tmp_path, capsys):
     _write(tmp_path, "config", 'token = "ghp_abcdefghijklmnopqrstuvwxyz0123456789"\n')
     code = leakguard.main([str(tmp_path), "--json"])
